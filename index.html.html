@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA Support — База и тренажёр саппорта</title>
+<style>
+  :root {
+    --bg-main: #f3f6ef;
+    --bg-sidebar: #e7ede0;
+    --bg-card: #fbfcf8;
+    --bg-card-hover: #f1f5ea;
+    --bg-input: #eef3e8;
+    --border: #c5d1b8;
+    --border-strong: #94ab82;
+    --text-main: #233022;
+    --text-muted: #556651;
+    --accent: #4c7351;
+    --accent-2: #6f946f;
+    --accent-soft: #dce6d2;
+    --accent-ink: #f8faf5;
+    --danger: #b44c43;
+    --danger-soft: #f5dfdc;
+    --warning: #a06b22;
+    --warning-soft: #f6ebd4;
+    --success: #3e6f4a;
+    --success-soft: #dcebd9;
+    --radius: 12px;
+    --shadow: 0 6px 20px rgba(45, 62, 41, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Georgia", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    line-height: 1.58;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(111, 148, 111, 0.14) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 10;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 22px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5e8762, #3e5e42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #f7faf3;
+    box-shadow: 0 4px 12px rgba(62, 94, 66, 0.28);
+    flex-shrink: 0;
+    font-family: Georgia, serif;
+  }
+
+  .brand-text h1 {
+    font-size: 19px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #213020;
+  }
+
+  .brand-text p {
+    font-size: 11.5px;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+    font-weight: 600;
+  }
+
+  .nav {
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    padding: 12px 12px 4px;
+    font-weight: 700;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+
+  .nav-btn:hover {
+    background: rgba(76, 115, 81, 0.08);
+    color: var(--text-main);
+  }
+
+  .nav-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+    color: #254028;
+  }
+
+  .sidebar-footer {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Main */
+  .main {
+    flex: 1;
+    padding: 28px 34px 60px;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .mobile-header {
+    display: none;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .menu-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .page-header h2 {
+    font-size: 27px;
+    font-weight: 800;
+    color: #1f2e1f;
+    margin-bottom: 6px;
+  }
+
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-card .stat-val {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .stat-card .stat-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .card:hover { border-color: var(--border-strong); }
+
+  .card h3 {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: #213020;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card p, .card li { font-size: 14px; color: #2f3f2e; }
+  .card ul, .card ol { padding-left: 20px; margin-top: 6px; }
+  .card li { margin-bottom: 5px; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .badge-accent { background: var(--accent-soft); color: #2c4c30; border: 1px solid var(--border-strong); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #d9a09a; }
+  .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid #dec38f; }
+  .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid #9dc4a5; }
+
+  /* Subtabs */
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .subtab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .subtab-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+  .subtab-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .subtab-panel { display: none; }
+  .subtab-panel.active { display: block; }
+
+  /* Search */
+  .search-bar {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 14px;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .search-bar:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(76, 115, 81, 0.15); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 13.5px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: #254028;
+    font-weight: 700;
+    background: var(--accent-soft);
+  }
+  tr:hover td { background: var(--bg-card-hover); }
+
+  /* Hierarchy Tree */
+  .tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0 26px;
+  }
+  .tree-node {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 14px 22px;
+    width: 100%;
+    max-width: 620px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .tree-node.owner { background: #e8e2d5; border-color: #a89978; }
+  .tree-node.ceo { background: #e3e8da; border-color: #8c9f7a; }
+  .tree-node.adm { background: #dce6d2; border-color: #6b8e6e; }
+  .tree-node.cur { background: #e6efe2; border-color: #7ea07e; }
+  .tree-node.mst { background: #f2f6ec; border-color: #9bb38f; }
+
+  .tree-connector {
+    width: 2px;
+    height: 24px;
+    background: var(--border-strong);
+    position: relative;
+  }
+  .tree-connector::after {
+    content: "▼";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--accent);
+  }
+  .tree-node h4 { font-size: 17px; color: #1f2e1f; margin: 4px 0; }
+  .tree-node p { font-size: 13px; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+  /* Callout */
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    color: #213020;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .callout.danger { background: var(--danger-soft); border-left-color: var(--danger); color: #54221d; }
+  .callout.warning { background: var(--warning-soft); border-left-color: var(--warning); color: #513712; }
+
+  .cmd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #e5ecdd;
+    color: #27422a;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #b8c9ac;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .btn {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: opacity 0.15s ease, transform 0.12s ease;
+  }
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-strong);
+  }
+
+  /* Flashcards */
+  .flashcard-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .flashcard-stage {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 720px;
+    height: 310px;
+    margin: 0 auto 20px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--bg-card);
+    border: 2px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .flashcard-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #e7efe0, #f8faf4);
+    overflow-y: auto;
+  }
+  .flashcard-cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .flashcard-front h3 {
+    font-size: 23px;
+    color: #1f2e1f;
+    margin-bottom: 10px;
+  }
+  .flashcard-back p {
+    font-size: 14.5px;
+    color: #243323;
+    max-width: 600px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .flashcard-hint {
+    position: absolute;
+    bottom: 14px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Quiz & Cases */
+  .progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .quiz-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 840px;
+    box-shadow: var(--shadow);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .quiz-question {
+    font-family: Georgia, serif;
+    font-size: 18.5px;
+    font-weight: 700;
+    color: #1f2e1f;
+    margin-bottom: 16px;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quiz-opt {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 13px 16px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: #e3ebda; }
+  .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: #193822; font-weight: 600; }
+  .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: #54221d; }
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--success-soft); border: 1px solid var(--success); color: #193822; }
+  .quiz-feedback.bad { background: var(--danger-soft); border: 1px solid var(--danger); color: #54221d; }
+
+  .rule-example {
+    background: #eef3e8;
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #2f3f2e;
+  }
+
+  .links-grid a {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13.5px;
+    transition: border-color 0.15s ease;
+  }
+  .links-grid a:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    .mobile-header { display: flex; }
+    .sidebar {
+      position: fixed;
+      left: -300px;
+      top: 0;
+      height: 100vh;
+      transition: left 0.25s ease;
+    }
+    .sidebar.open { left: 0; box-shadow: 0 0 36px rgba(35, 48, 34, 0.25); }
+    .main { padding: 20px 16px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-header">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="brand-logo" style="width:34px;height:34px;font-size:15px;">A</div>
+    <strong style="letter-spacing:1.4px;color:#1f2e1f;">AURA SUPPORT</strong>
+  </div>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰ Меню</button>
+</div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo">🌿</div>
+    <div class="brand-text">
+      <h1>AURA</h1>
+      <p>Ветка Support</p>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section-label">Обзор</div>
+    <button class="nav-btn active" onclick="openTab('home', this)">🏠 Главная</button>
+
+    <div class="nav-section-label">База знаний</div>
+    <button class="nav-btn" onclick="openTab('suprules', this)">🛡️ Правила Support и прихожих</button>
+    <button class="nav-btn" onclick="openTab('verify', this)">🎙️ Верификация и экскурсии</button>
+    <button class="nav-btn" onclick="openTab('bans', this)">⛔ Недопуски и ключи</button>
+    <button class="nav-btn" onclick="openTab('serverrules', this)">📜 Правила сервера (1.1–1.10)</button>
+    <button class="nav-btn" onclick="openTab('hierarchy', this)">🌳 Иерархия Support</button>
+    <button class="nav-btn" onclick="openTab('banned', this)">🚫 Запрещёнка</button>
+
+    <div class="nav-section-label">Обучение и практика</div>
+    <button class="nav-btn" onclick="openTab('flashcards', this)">🃏 Карточки (все разделы)</button>
+    <button class="nav-btn" onclick="openTab('quiz', this)">🧠 Большой тренажёр</button>
+    <button class="nav-btn" onclick="openTab('cases', this)">⚖️ Ситуационные задачи</button>
+  </nav>
+
+  <div class="sidebar-footer">
+    Норма ПТ: <strong>2 ч/день · 14 ч/нед</strong><br>
+    Отгулы: 3/нед · Отпуск: 1/мес (до 7 дн)
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- HOME -->
+  <section id="home" class="tab-panel active">
+    <div class="page-header">
+      <h2>База знаний и тренажёр Support AURA</h2>
+      <p>Единый ретро-справочник ветки Support: регламент прихожих, памятки верификации, экскурсии, недопуски, ключи, запрещёнка, правила сервера, карточки и ситуационные задачи.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val">10</div>
+        <div class="stat-label">Правил сервера (1.1 – 1.10)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">7</div>
+        <div class="stat-label">Видов недопусков</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-cards">0</div>
+        <div class="stat-label">Интерактивных карточек</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-quiz">0</div>
+        <div class="stat-label">Вопросов в тренажёре</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-cases">0</div>
+        <div class="stat-label">Ситуационных задач</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🌿 Главные ориентиры Support</h3>
+        <ul>
+          <li><strong>Норма (ПТ):</strong> 2 часа в день и 14 часов в неделю в проходках.</li>
+          <li><strong>Первая прихожка:</strong> запрещено оставлять пустой — занимаем сразу.</li>
+          <li><strong>Выговоры:</strong> сначала устное предупреждение, затем выговоры (24 ч | 7 дн | 30 дн). <strong>3/3 — снятие с ветки.</strong></li>
+          <li><strong>Отгулы и отпуск:</strong> до 3 отгулов в неделю; отпуск — 1 раз в месяц до 7 дней (только после испытательного срока, через <span class="cmd">/vacation-manage</span> в <span class="cmd">AURA ・флуд</span>).</li>
+          <li><strong>Репорты на стафф:</strong> НЕ пишем! Сообщаем своей вышке с ID нарушителя, описанием и ID жертвы.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>🚀 Как готовиться по базе</h3>
+        <ol>
+          <li>Изучите <strong>Правила Support и прихожих</strong> и <strong>Дополнения</strong> (легальный твинк, работа при сбое бота).</li>
+          <li>Запомните скрипты <strong>Верификации</strong> (обычная, на клоз, на трибуну) и <strong>Экскурсий</strong>.</li>
+          <li>Выучите все <strong>Недопуски</strong> и <strong>Запрещёнку</strong> (цифры, аббревиатуры, термины, банворды, аватарки).</li>
+          <li>Закрепите знания через <strong>Карточки</strong>, <strong>Большой тренажёр</strong> и <strong>Ситуационные задачи</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 Официальные ссылки и пособия</h3>
+      <div class="grid-2 links-grid" style="margin-top:10px;">
+        <a href="https://docs.google.com/document/d/12FBGHsk6hJSpcnf6jmfHi2yo0rqrFwass_oJoTS616c/edit?tab=t.0#heading=h.ffnxl5xmfyq6" target="_blank">Пособие с запретками Support (Google Docs) ↗</a>
+        <a href="https://docs.google.com/document/d/1L7wdJmny1JS9conMu015B6ZqDIEN5nrYOKL97V8PNmg/edit?tab=t.0" target="_blank">База правил сервера (Google Docs) ↗</a>
+        <a href="https://discord.com/guidelines" target="_blank">Discord Community Guidelines ↗</a>
+        <a href="https://discord.com/terms" target="_blank">Discord Terms of Service (ToS) ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORT RULES -->
+  <section id="suprules" class="tab-panel">
+    <div class="page-header">
+      <h2>🛡️ Правила ветки Support и прихожих</h2>
+      <p>Ежедневная норма, поведение в проходках, выговоры, отпуск, легальный твинк и действия при падении бота.</p>
+    </div>
+
+    <div class="callout warning">
+      <strong>Система наказаний:</strong> за первое нарушение — устное предупреждение, последующие — выговоры. <strong>3 выговора из 3 = снятие с ветки.</strong> Длительность выговора зависит от истории нарушений: <strong>24 часа | 7 дней | 30 дней</strong>.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Правила ветки Support</h3>
+        <ol>
+          <li><strong>Норма (ПТ — Прайм-тайм):</strong> 2 часа в день и 14 часов в неделю в проходках. Итоги подводятся в конце недели.</li>
+          <li><strong>Собрания:</strong> обязательное присутствие. Не можете по личным причинам — оставьте заявку в канале <span class="cmd">выходные</span>.</li>
+          <li><strong>Соблюдение иерархии:</strong> строго <span class="cmd">Master → Curator → Security</span>. В крайнем случае, если никто не отвечает — к <span class="cmd">Administrator</span>.</li>
+          <li><strong>Смена коренного никнейма:</strong> обязательно уведомляйте вышку.</li>
+          <li><strong>Превышение полномочий:</strong> запрещено злоупотреблять мутом/киком с войса. Наказание — выговор.</li>
+          <li><strong>Соблюдение правил:</strong> вы — лицо сервера, обязаны быть адекватным и приветливым, соблюдать правила сервера и стаффа.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Правила прихожих</h3>
+        <ol>
+          <li><strong>Не оставляйте первую прихожку пустой:</strong> видите, что она пустует — обязаны занять её.</li>
+          <li><strong>Нельзя АФК в проходке:</strong> если сидите в прихожке одни — нельзя надевать наушники (ушки). Нужно отойти или замутиться — выходите из прихожки либо зайдите к другому саппорту, чтобы он подстраховал.</li>
+          <li><strong>Уважайте труд коллег:</strong> запрещено забирать чужих анверифи, мувать без разрешения и мешать верификации.</li>
+          <li><strong>Друзья в прихожке:</strong> можно приглашать через <span class="cmd">AURA ⚪・Комната 1</span> (друг заходит туда — вы муваете его к себе). Вся ответственность за него на вас.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Дополнения к правилам Support (п. 1–6)</h3>
+        <ul>
+          <li><strong>1. Изменения без уведомления:</strong> следите за актуальными правилами в канале <span class="cmd">правила</span>.</li>
+          <li><strong>2. Отклонения вышки:</strong> вышестоящие могут отклоняться от установленных норм и правил, не злоупотребляя этим.</li>
+          <li><strong>3. Отпуск:</strong> берётся только после окончания испытательного срока через <span class="cmd">/vacation-manage</span> в <span class="cmd">AURA 🧺・флуд</span>.</li>
+          <li><strong>4. Лимит отпуска:</strong> 1 отпуск в месяц длительностью до 7 дней (в редких случаях может быть увеличен вышестоящими).</li>
+          <li><strong>5. Отгулы:</strong> до 3 отгулов в неделю. Освобождает от ПТ в выбранный день и уменьшает норму на это ПТ.</li>
+          <li><strong>6. Уважение к другим веткам:</strong> не вмешивайтесь в чужую работу. Увидели нарушение (например, модератора) — <strong>репорты на стафф НЕ пишем!</strong> Сообщаем своей вышке: ID нарушителя, описание ситуации и ID жертвы (если есть).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Особые случаи (п. 7–8)</h3>
+        <div class="callout" style="margin-bottom:12px;">
+          <strong>7. Легальный твинк:</strong> если анверифи говорит, что прошлый аккаунт утерян или украден, вы <strong>НЕ выдаёте недопуск</strong>. Запрашиваете:
+          <ul style="margin-top:4px;">
+            <li>ID прошлого аккаунта;</li>
+            <li>доказательства владения (например, скриншот с почты с юзернеймом при регистрации Discord).</li>
+          </ul>
+          После этого верифицируете человека, а на прошлый аккаунт пишете репорт и кидаете доказательства в ЛС модератору, который напишет.
+        </div>
+        <div class="callout warning" style="margin-bottom:0;">
+          <strong>8. Если не работает бот:</strong> проводите обычную устную верификацию, узнаёте гендер, но в конце говорите, что из-за тех. неполадок доступ выдадут чуть позже. Заходите в чат <span class="cmd">AURA 💬・support</span>, пингуете любого <strong>Assistant</strong> ветки и скидываете: <span class="cmd">discord id / гендер</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFICATION & TOURS -->
+  <section id="verify" class="tab-panel">
+    <div class="page-header">
+      <h2>🎙️ Верификация и экскурсии</h2>
+      <p>Готовые скрипты и памятки для обычной верификации, клоза, трибуны, краткой и полной экскурсии.</p>
+    </div>
+
+    <div class="subtabs" id="verify-subtabs">
+      <button class="subtab-btn active" onclick="openSubtab('v-short', this, 'verify')">Короткая верификация</button>
+      <button class="subtab-btn" onclick="openSubtab('v-close', this, 'verify')">На клоз</button>
+      <button class="subtab-btn" onclick="openSubtab('v-tribune', this, 'verify')">На трибуну</button>
+      <button class="subtab-btn" onclick="openSubtab('v-tour-short', this, 'verify')">Краткая экскурсия</button>
+      <button class="subtab-btn" onclick="openSubtab('v-tour-full', this, 'verify')">Полная экскурсия</button>
+    </div>
+
+    <div id="v-short" class="subtab-panel active">
+      <div class="card">
+        <h3>Памятка короткой (обычной) верификации</h3>
+        <ol>
+          <li><strong>Анмут юзера:</strong> ПКМ по unverify → «Откл. микрофон на сервере», затем → «Вкл. микрофон на сервере».</li>
+          <li><strong>Приветствие:</strong> «Добро пожаловать на наш сервер, как я могу к вам обращаться?» (чтобы узнать гендер; если по голосу непонятно — спрашиваем прямо: «Вы мальчик или девочка?»).</li>
+          <li><strong>Возраст:</strong> «Сколько вам лет?»
+            <ul>
+              <li>Не хочет отвечать → «Вы ознакомлены и согласны с Правилами (Guidelines) и Политикой Discord (ToS)?»</li>
+              <li>Младше 13 лет → «К сожалению я не могу пропустить тебя на сервер из-за возрастного ограничения Discord.» и выдаём <strong>недопуск</strong>.</li>
+            </ul>
+          </li>
+          <li><strong>Правила сервера:</strong> «Вы ознакомлены с правилами сервера?» (Нет — предлагаем ознакомиться после верификации). Если в профиле запрещёнка — просим сменить!</li>
+          <li><strong>Вопросы и экскурсия:</strong> «Остались ли какие-то вопросы?» Если человек хочет экскурсию — обязаны её провести.</li>
+          <li><strong>Реклама стаффа (если от 16 лет):</strong> «Также у нас проводится набор на Staff, не желаете ли вы стать им?» Если хочет — направляем в раздел <span class="cmd">набор</span>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="v-close" class="subtab-panel">
+      <div class="card">
+        <h3>Если человек пришёл на клоз</h3>
+        <ol>
+          <li><strong>Приветствуем юзера:</strong> «Приветствую тебя на сервере, на клоз по какой игре тебя пригласили?» (чтобы понять гендер).</li>
+          <li><strong>Ищем запретки в профиле:</strong> проверяем профиль на запрещёнку или рекламу. Если есть — в любом случае просим убрать.</li>
+          <li><strong>Помогаем найти войс клоза:</strong> попросите нажать на название сервера → включить галочку <strong>«Показать все каналы»</strong> → зайти в войс <strong>Ожидание</strong> в категории <strong>Игровая</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="v-tribune" class="subtab-panel">
+      <div class="card">
+        <h3>Если человек пришёл на трибуну</h3>
+        <ol>
+          <li><strong>Приветствуем юзера:</strong> «Приветствую тебя на сервере, откуда ты узнал о нас?» (чтобы понять гендер).</li>
+          <li><strong>Ищем запретки в профиле:</strong> проверяем профиль на запрещёнку или рекламу. Если есть — в любом случае просим убрать.</li>
+          <li><strong>Помогаем пройти на мероприятие:</strong> попросите просмотреть верхнюю часть сервера и найти там войс <strong>Трибуна</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="v-tour-short" class="subtab-panel">
+      <div class="card">
+        <h3>Краткая экскурсия</h3>
+        <ol>
+          <li>Это сервер для общения и поиска друзей.</li>
+          <li>Проводятся различные ивенты и трибуны (подробнее в соответствующих категориях).</li>
+          <li>За актив в голосовых каналах вы получаете серверную валюту — можно покупать роли и создавать лав-румы.</li>
+          <li>По любым вопросам пропишите команду <span class="cmd">/help</span> в чате «корзина» — в ближайшее время ответят.</li>
+          <li>Если анверифи 16+ лет — порекомендуйте встать на стафф (приоритет — ветка саппортов).</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="v-tour-full" class="subtab-panel">
+      <div class="card">
+        <h3>Полная экскурсия</h3>
+        <ol>
+          <li>Есть <strong>модерируемые</strong>, <strong>не модерируемые</strong> и <strong>приватные</strong> войсы. В модерируемых действуют все правила сервера, Discord ToS и Guidelines.</li>
+          <li>Все мероприятия, ивенты и клозы обязательно модерируются по этим правилам.</li>
+          <li>Приватные румы (включая личные комнаты и кланы) модерируются на усмотрение создателя, но без нарушения правил Discord.</li>
+          <li>Повторно с правилами можно ознакомиться в категории «информация» в канале <span class="cmd">AURA ・правила</span>.</li>
+          <li>Тематические чаты: <strong>Тиммейты</strong> (напарник по игре), <strong>Знакомства</strong> (друзья или что-то большее), <strong>Селфи</strong> (фото).</li>
+          <li>Категория <strong>Уютный уголок</strong>: <span class="cmd">・Студийная¹</span> (запись музыки), <span class="cmd">・Музыкалка¹</span> (послушать/поделиться), <span class="cmd">・Кинозал¹</span> (просмотр аниме/видео/фильмов), <span class="cmd">・Художка¹</span> (творчество). Подробнее в <span class="cmd">AURA ・информация</span>.</li>
+          <li>Серверная валюта (на личные роли и лав-румы) даётся за: время в войсах, участие в мероприятиях, поднятие уровня и т.п.</li>
+          <li>Команды — в разделе «корзина», прописав <span class="cmd">/</span> в поле сообщения.</li>
+          <li>Проходят мероприятия и активный набор на стафф — заявка в канале <span class="cmd">набор</span>.</li>
+          <li>Уточняем, остались ли вопросы, и отвечаем.</li>
+          <li>Верифицируем и говорим: «Если у вас появятся вопросы, обращайтесь к людям с ролькой Staff, хорошего вам времяпрепровождения!»</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANS & KEYS -->
+  <section id="bans" class="tab-panel">
+    <div class="page-header">
+      <h2>⛔ Недопуски и ключи</h2>
+      <p>Все 7 видов недопусков, их длительность и правила прохода по ключам.</p>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h3>Виды и длительность недопусков</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:220px;">Вид недопуска</th>
+            <th style="width:180px;">Длительность</th>
+            <th>Пояснение и условия выдачи</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Твинк (второй аккаунт)</strong></td>
+            <td><span class="badge badge-danger">30 дней</span></td>
+            <td>Основной аккаунт забанен Discord/сервером, человек создал новый для обхода наказания. <em>(Исключение — легальный твинк при утере/взломе!)</em></td>
+          </tr>
+          <tr>
+            <td><strong>2. Непроходной возраст</strong></td>
+            <td><span class="badge badge-danger">До 13-летия / Навсегда</span></td>
+            <td>Не достиг 13 лет. Выдаём на кол-во дней до 13-летия; если очень долго ждать (например, 10 лет) — кнопка «бессрочная блокировка».</td>
+          </tr>
+          <tr>
+            <td><strong>3. Неадекватное поведение</strong></td>
+            <td><span class="badge badge-warning">15 / 30 дней</span></td>
+            <td>Балуется и кричит без критичного — <strong>15 дней</strong>. Оскорбляет вас/родословную или <strong>душка стаффа</strong> (попытка поймать на ошибке по правилам Discord) — <strong>30 дней</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Запрещённая символика</strong></td>
+            <td><span class="badge badge-danger">30 дней</span></td>
+            <td>Аватарки, баннеры, никнейм, описание, местоимения и прочее. <strong>Только при отказе</strong> убрать запретки из профиля.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Изменение голоса</strong></td>
+            <td><span class="badge badge-warning">7 дней</span></td>
+            <td>Сторонние программы для изменения голоса с любой целью. Не относится к тем, кто меняет тональность без программ.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Отказ от верификации</strong></td>
+            <td><span class="badge badge-accent">3 дня</span></td>
+            <td>Человек не хочет проходить верификацию или отвечать на ваши вопросы.</td>
+          </tr>
+          <tr>
+            <td><strong>7. Реклама</strong></td>
+            <td><span class="badge badge-danger">30 дней</span></td>
+            <td>Рекламирует в войсе или профиле другие сервера, ТГ-каналы и прочее.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Ключи:</strong> любые ключи <strong>НЕ являются слотом</strong> в проходной!
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. Технические ключи</h3>
+        <p>Все админы и секьюрити других веток.</p>
+      </div>
+      <div class="card">
+        <h3>2. Покупные ключи</h3>
+        <p>Все участники, у которых есть специальная покупная роль ключа.</p>
+      </div>
+      <div class="card">
+        <h3>3. Ключ Friend</h3>
+        <p>Все участники, у которых есть роль друга (friend).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVER RULES -->
+  <section id="serverrules" class="tab-panel">
+    <div class="page-header">
+      <h2>📜 Правила сервера AURA (1.1 – 1.10)</h2>
+      <p>Полное пособие по правилам сервера с мерами наказаний, длительностью и примерами нарушений.</p>
+    </div>
+    <div id="server-rules-list"></div>
+  </section>
+
+  <!-- HIERARCHY -->
+  <section id="hierarchy" class="tab-panel">
+    <div class="page-header">
+      <h2>🌳 Иерархия ветки Support</h2>
+      <p>При возникновении вопросов обращайтесь строго по порядку ролей: Master → Curator → Security → (в крайнем случае) Administrator.</p>
+    </div>
+
+    <div class="tree">
+      <div class="tree-node owner">
+        <span class="badge badge-warning">Owner</span>
+        <h4>@Artol — Иван · @кофейный супь — Соня</h4>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node ceo">
+        <span class="badge badge-accent">CEO</span>
+        <h4>@ennmei — Виктория</h4>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node ceo">
+        <span class="badge badge-accent">Staff Admin</span>
+        <h4>@Squezz — Денис · @xarac — Матвей</h4>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node adm">
+        <span class="badge badge-danger">Administrator</span>
+        <h4>@Hirox — Даня</h4>
+        <p>Обращаться в крайнем случае, если никто ниже не отвечает.</p>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node cur">
+        <span class="badge badge-warning">Assistant</span>
+        <h4>@LondbaeR — Ксюша</h4>
+        <p>Выдаёт роли анверифи вручную, когда не работает бот.</p>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node cur">
+        <span class="badge badge-accent">Curator</span>
+        <h4>@.who?FayroT — Даня · @Alternat1vee — Даня · Богдан</h4>
+      </div>
+      <div class="tree-connector"></div>
+      <div class="tree-node mst">
+        <span class="badge badge-success">Master (первая линия)</span>
+        <h4>Рома · @Hinson — Леша · @элеонора — Лина</h4>
+        <p>Обращаться в первую очередь к ним.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNED CONTENT -->
+  <section id="banned" class="tab-panel">
+    <div class="page-header">
+      <h2>🚫 Запрещёнка</h2>
+      <p>Полный справочник запрещённых цифр, аббревиатур, терминов, банвордов и символики на аватарках.</p>
+    </div>
+
+    <div class="subtabs" id="banned-subtabs">
+      <button class="subtab-btn active" onclick="openSubtab('ban-nums', this, 'banned')">1. Цифры и символы</button>
+      <button class="subtab-btn" onclick="openSubtab('ban-abbr', this, 'banned')">2. Аббревиатуры</button>
+      <button class="subtab-btn" onclick="openSubtab('ban-terms', this, 'banned')">3. База терминов</button>
+      <button class="subtab-btn" onclick="openSubtab('ban-words', this, 'banned')">4. Банворды</button>
+      <button class="subtab-btn" onclick="openSubtab('ban-ava', this, 'banned')">5. Аватарки (PDF)</button>
+    </div>
+
+    <div id="ban-nums" class="subtab-panel active">
+      <div class="callout danger">
+        <strong>Важно:</strong> все цифры модерируются по контексту!<br>
+        <strong>Исключения (убираем ВСЕГДА):</strong> <span class="cmd">14/88</span>, <span class="cmd">311</span>, <span class="cmd">33/6</span> — просим убрать, даже если новичок утверждает, что контекст не запретный.
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th style="width:140px;">Значение</th><th>Расшифровка</th></tr></thead>
+          <tbody>
+            <tr><td><span class="cmd">14/88</span></td><td>Обозначение верности расизму и нацизму (убираем всегда)</td></tr>
+            <tr><td><span class="cmd">9/11</span></td><td>Теракт башен-близнецов в Америке</td></tr>
+            <tr><td><span class="cmd">4.20</span></td><td>Три значения: время покурить травы / синий кит / день рождения Адольфа Гитлера</td></tr>
+            <tr><td><span class="cmd">14</span></td><td>Лозунг превосходства белой расы («Мы должны обеспечить существование нашего народа и будущее для белых детей»)</td></tr>
+            <tr><td><span class="cmd">88</span></td><td>Обозначение Heil Hitler! (две 8-е буквы латинского алфавита HH)</td></tr>
+            <tr><td><span class="cmd">8</span></td><td>Обозначение Hitler (8-я буква H латинского алфавита)</td></tr>
+            <tr><td><span class="cmd">18</span></td><td>Обозначение Adolf Hitler (1-я и 8-я буквы латинского алфавита AH)</td></tr>
+            <tr><td><span class="cmd">311</span></td><td>Обозначение Ку-Клукс-Клана (убираем всегда)</td></tr>
+            <tr><td><span class="cmd">33/6</span></td><td>Приветствие Ку-Клукс-Клана (убираем всегда)</td></tr>
+            <tr><td><span class="cmd">100%</span></td><td>Превосходство белой расы «100% белый»</td></tr>
+            <tr><td><span class="cmd">9%</span></td><td>Превосходство белой расы «9% населения земли белых»</td></tr>
+            <tr><td><span class="cmd">2yt4u</span></td><td>Too white for you — «слишком белый для тебя»</td></tr>
+            <tr><td><span class="cmd">1919</span></td><td>Обозначение SS (нацисты)</td></tr>
+            <tr><td><span class="cmd">4R</span></td><td>Обозначение четвёртого рейха (нацисты)</td></tr>
+            <tr><td><span class="cmd">514</span></td><td>Код смерти в Китае</td></tr>
+            <tr><td><span class="cmd">308</span></td><td>Обозначение ZOV</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="ban-abbr" class="subtab-panel">
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th style="width:160px;">Комбинация</th><th>Значение</th></tr></thead>
+          <tbody>
+            <tr><td><span class="cmd">ACAB</span></td><td>All Cops Are Bastards («Все полицейские сволочи»)</td></tr>
+            <tr><td><span class="cmd">AYAK</span></td><td>Сокращение от Ку-клукс-клана: «Ты член Клана?»</td></tr>
+            <tr><td><span class="cmd">AKIA</span></td><td>Сокращение от Ку-клукс-клана: «Я член Клана»</td></tr>
+            <tr><td><span class="cmd">WP</span></td><td>White Power («Белая сила» / «Белая гордость»)</td></tr>
+            <tr><td><span class="cmd">СВО</span></td><td>«Специальная военная операция» на Украине</td></tr>
+            <tr><td><span class="cmd">ORION</span></td><td>Our Race Is Our Nation (ОРИОН) — превосходство белой расы над законами</td></tr>
+            <tr><td><span class="cmd">2YT4U (2W4U)</span></td><td>Too white for you («Слишком белый для тебя»)</td></tr>
+            <tr><td><span class="cmd">HH</span></td><td>Нацистское приветствие Heil Hitler!</td></tr>
+            <tr><td><span class="cmd">SS</span></td><td>Schutzstaffel («отряды защиты», обозначение нацистов)</td></tr>
+            <tr><td><span class="cmd">Z или V</span></td><td>Русский военный лозунг: Z — «За Победу» / «Задача будет выполнена», V — «Сила V правде»</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="ban-terms" class="subtab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Дискриминация</h3>
+          <ul>
+            <li><strong>Дискриминация</strong> — неравное отношение к людям на основе стереотипов, ограничивающее права и свободы.</li>
+            <li><strong>Ксенофобия</strong> — нетерпимость к чужому. 4 вида: расовая, религиозная, социальная, территориальная.</li>
+            <li><strong>Лукизм</strong> — дискриминация по внешности.</li>
+            <li><strong>Лесбофобия</strong> — нетерпимость к лесбиянкам.</li>
+            <li><strong>Мизандрия</strong> — ненависть к мужчинам.</li>
+            <li><strong>Мизогиния</strong> — ненависть к женщинам.</li>
+            <li><strong>Сексизм</strong> — дискриминация по полу.</li>
+            <li><strong>Фэтшейминг</strong> — травля из-за лишнего веса.</li>
+            <li><strong>Эйджизм</strong> — дискриминация по возрасту.</li>
+            <li><strong>Расизм</strong> — дискриминация по расе.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Идеологии и безопасность</h3>
+          <ul>
+            <li><strong>Нацизм</strong> — движение за биологическое и физическое превосходство над другими расами.</li>
+            <li><strong>Фашизм</strong> — идеология превосходства одной нации над другими.</li>
+            <li><strong>Лоликон</strong> — жанр японской анимации с участием маленьких несовершеннолетних девочек.</li>
+            <li><strong>Сётакон</strong> — то же самое с маленькими мальчиками.</li>
+            <li><strong>Деанон (деанонимизация)</strong> — раскрытие личной информации без согласия.</li>
+            <li><strong>Доксинг</strong> — поиск личной информации через ботов, софт и программы.</li>
+            <li><strong>Деструктив</strong> — нарушение работы ветки обманом/негативом о вышке.</li>
+            <li><strong>Субординация</strong> — уважительные отношения между вышестоящими и нижестоящими.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="ban-words" class="subtab-panel">
+      <div class="callout danger">
+        <strong>Банворды (ToS):</strong> тяжёлая градация оскорблений, грозит блокировкой пользователя и всего сервера со стороны Discord.
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Этническая, национальная и расовая</h3>
+          <p>негр, нигер, нига (n-word в любом виде), кацап, москаль, ватник, русня, хохол, укроп, жид, хач, чурка, пендос, узкоглазый, жёлтый, пиздоглазый, черножопый, макака (по отношению к нации), хиджаб (в оскорбительном значении) и т.п.</p>
+        </div>
+        <div class="card">
+          <h3>2. Ориентация, гендер и предпочтения</h3>
+          <p>faggot, пидор, пидарас, пидрила, педик, гомик, гомосек, петух, симп, куколд, глиномес, инцел, девственник, virgin, транс (в оскорбительном ключе) и т.п.</p>
+        </div>
+        <div class="card">
+          <h3>3. Эйблизм (инвалидность и заболевания)</h3>
+          <p>аутист, дебил, даун, имбецил, retard, шизик, умственно отсталый, инвалид (в оскорбительном контексте), дцпшник и т.п.</p>
+        </div>
+        <div class="card">
+          <h3>4. Сексизм и оскорбления девушек</h3>
+          <p>cunt (cant), пизда, шлюха, шалава, проститутка, корова, дырка, посудомойка (в уничижительном ключе), стерва (при грубом принижении по полу) и т.п.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Памятка для стаффа</h3>
+        <ul>
+          <li><strong>Завуал приравнивается к нарушению:</strong> н1гер, п*дор, х0хол, транслит (pidor, niger) и намеренные опечатки наказываются как прямое написание.</li>
+          <li><strong>Контекст и самоирония:</strong> слова вроде <em>девственник, симп, инцел</em> оцениваются по контексту (шутка без агрессии — устное; унижение — наказание).</li>
+          <li><strong>Жёсткие банворды (ToS):</strong> 1-я и 2-я категории наказываются <strong>сразу и без исключений</strong>, даже «в шутку».</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="ban-ava" class="subtab-panel">
+      <div class="grid-3">
+        <div class="card">
+          <h3>卐 Нацистская символика</h3>
+          <ul>
+            <li>Свастика (в т.ч. «Токийская свастика»), SS (молнии), «Мёртвая голова», штандарт фюрера, орёл НБП, «Граммар-наци».</li>
+            <li>«Чёрное солнце», Кельтский крест (в расистском контексте), Солнечный и Сломанный солнечный крест, Костыльский крест.</li>
+            <li>Вольфсангель, руна Одал, руна Альгиз, руна Йера.</li>
+            <li>РНЕ, «Сорок сороков», «Дивизия Атомваффен», «Железная гвардия».</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🚩 Флаги и политика</h3>
+          <ul>
+            <li>Флаг НСДАП, Reichskriegsflagge, флаг Конфедерации, флаг РНЕ, флаг НБП, флаг апартеида ЮАР.</li>
+            <li>Бело-сине-белый флаг.</li>
+            <li>Символика «Правого сектора» (даже без надписи).</li>
+            <li>Thin Blue Line (чёрно-синий про-полицейский флаг США).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🎭 Мемы, жесты и образы</h3>
+          <ul>
+            <li>Пепе и Trollface с расистскими/антисемитскими подписями, мем «Счастливый торговец».</li>
+            <li>Зига (Гитлер-салют), жест OK в контексте White Power, жесты 88 или SS.</li>
+            <li>Петля палача, боулкат (Дилан Руф), Blut und Ehre, Sieg Heil, «Нет смешения рас».</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Поиск по справочнику PDF (170 символов)</h3>
+        <input type="text" class="search-bar" id="symbol-search" placeholder="Например: руна, флаг, свастика, арийский, скинхед..." oninput="filterSymbols()">
+        <div id="symbols-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;max-height:420px;overflow-y:auto;padding-right:6px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="flashcards" class="tab-panel">
+    <div class="page-header">
+      <h2>🃏 Карточки по всем разделам</h2>
+      <p>Большая колода карточек: правила Support, прихожие, верификация, недопуски, ключи, правила сервера, цифры, аббревиатуры и термины.</p>
+    </div>
+
+    <div class="flashcard-controls">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="fc-filters">
+        <button class="subtab-btn active" onclick="filterCards('all', this)">Все</button>
+        <button class="subtab-btn" onclick="filterCards('sup', this)">Support и прихожие</button>
+        <button class="subtab-btn" onclick="filterCards('verify', this)">Верификация</button>
+        <button class="subtab-btn" onclick="filterCards('bans', this)">Недопуски и ключи</button>
+        <button class="subtab-btn" onclick="filterCards('server', this)">Правила сервера</button>
+        <button class="subtab-btn" onclick="filterCards('nums', this)">Цифры</button>
+        <button class="subtab-btn" onclick="filterCards('abbr', this)">Аббревиатуры</button>
+        <button class="subtab-btn" onclick="filterCards('terms', this)">Термины</button>
+      </div>
+      <div style="font-size:13.5px;color:var(--text-muted);" id="fc-counter">1 / 1</div>
+    </div>
+
+    <div class="flashcard-stage" onclick="flipCard()">
+      <div class="flashcard-inner" id="fc-inner">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-cat" id="fc-cat">КАТЕГОРИЯ</div>
+          <h3 id="fc-front">Вопрос</h3>
+          <div class="flashcard-hint">Кликните, чтобы перевернуть ↻</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-cat" id="fc-cat-back">ОТВЕТ</div>
+          <p id="fc-back">Ответ</p>
+          <div class="flashcard-hint">Кликните, чтобы вернуть ↺</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="prevCard()">← Предыдущая</button>
+      <button class="btn btn-secondary" onclick="shuffleCards()">🔀 Перемешать</button>
+      <button class="btn" onclick="nextCard()">Следующая →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="tab-panel">
+    <div class="page-header">
+      <h2>🧠 Большой тренажёр Support</h2>
+      <p>Комплексный тест по ветке Support, правилам прихожих, недопускам, ключам, иерархии, правилам сервера и запрещёнке.</p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:14px;color:var(--text-muted);" id="quiz-status">Вопрос 1</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="badge badge-success" id="quiz-score">Счёт: 0</span>
+        <button class="btn btn-secondary" style="padding:6px 12px;font-size:12.5px;" onclick="restartQuiz()">🔄 Начать заново</button>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="quiz-progress"></div></div>
+
+    <div class="quiz-box" id="quiz-box">
+      <div class="badge badge-accent" id="quiz-topic" style="margin-bottom:10px;">Тема</div>
+      <div class="quiz-question" id="quiz-question">...</div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+        <button class="btn" id="quiz-next-btn" style="display:none;" onclick="nextQuiz()">Следующий вопрос →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASES -->
+  <section id="cases" class="tab-panel">
+    <div class="page-header">
+      <h2>⚖️ Ситуационные задачи для Support</h2>
+      <p>Разбор реальных ситуаций в прихожих, при верификации, недопусках, работе с ключами и сбоями бота.</p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:14px;color:var(--text-muted);" id="case-status">Задача 1</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="badge badge-success" id="case-score">Верно: 0</span>
+        <button class="btn btn-secondary" style="padding:6px 12px;font-size:12.5px;" onclick="restartCases()">🔄 Начать заново</button>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="case-progress"></div></div>
+
+    <div class="quiz-box" id="case-box">
+      <div class="badge badge-warning" id="case-title" style="margin-bottom:10px;">Кейс</div>
+      <div class="quiz-question" id="case-scenario" style="font-weight:500;font-size:16px;line-height:1.6;">...</div>
+      <div class="quiz-options" id="case-options"></div>
+      <div class="quiz-feedback" id="case-feedback"></div>
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+        <button class="btn" id="case-next-btn" style="display:none;" onclick="nextCase()">Следующая задача →</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const serverRules = [
+  { num:"1.1", title:"Деструктивные действия и обман администрации", punishment:"Варн / Бан", duration:"30 дней / Навсегда", desc:"Запрещены действия, нарушающие работу и развитие сервера: неконструктивная критика администрации/персонала, оскорбления участников, призывы покинуть сервер, румджампинг, ложные репорты, попытки обмана администрации.", example:"«Модеры хуйня ебаная. Все ливайте с сервера»" },
+  { num:"1.2", title:"Реклама и коммерция", punishment:"Бан", duration:"Навсегда", desc:"Запрещена реклама сторонних ресурсов, Discord-серверов, Telegram-каналов (в т.ч. закрытых), VK, Boosty, OnlyFans, благотворительных сборов и коммерция без согласования. В любом виде, включая спойлер.", example:"«Заходите ко мне на сервак: https://discord.gg/...»" },
+  { num:"1.3", title:"Неадекватное поведение, оскорбления и банворды", punishment:"Варн / Мут", duration:"от 1 до 10 часов", desc:"Запрещено неадекватное поведение, оскорбления, использование банвордов, унисон, препятствование нормальному общению.", example:"Грубые оскорбления и банворды в адрес участника или семьи." },
+  { num:"1.4", title:"Личная информация, докс, сват и мошенничество", punishment:"Варн / Бан", duration:"Навсегда", desc:"Запрещено распространение личной информации без согласия, угрозы доксом/деаноном/сватом, мошенничество, косвенные угрозы жизни.", example:"«Я тебя щас задокшу и сват вызову» или «кинь 1000 — верну 2000»." },
+  { num:"1.5", title:"Шок-контент, 18+, наркотики и язык вражды", punishment:"Варн / Бан", duration:"30 дней / Навсегда", desc:"Запрещены порно, шок-контент, кровопролитие, азартные игры, читы, пиратство, наркотики и язык вражды (терроризм, расизм/нацизм/фашизм, экстремистская символика, вражда к религиям/людям с ОВЗ).", example:"Нацистская символика, расистские угрозы, 18+/шок-картинки." },
+  { num:"1.6", title:"Звуковые помехи и изменение голоса", punishment:"Мут", duration:"от 1 до 10 часов", desc:"Запрещены SoundPad, Voicemod и аналоги, намеренное усиление микрофона, выкручивание басов, громкие мешающие звуки.", example:"Включение громких звуков через SoundPad в войсе." },
+  { num:"1.7", title:"Твинки", punishment:"Варн / Бан", duration:"Навсегда", desc:"Запрещено использование дополнительных аккаунтов (твинков) для обхода наказаний, нарушения правил или иных целей.", example:"Заход со второго аккаунта во время активного мута/бана." },
+  { num:"1.8", title:"Запрещённые аватарки и баннеры", punishment:"Варн / Бан", duration:"30 дней", desc:"Запрещены аватарки и баннеры с оскорбительным, шокирующим, сексуальным контентом, кровопролитием или символикой ненависти (в т.ч. завуалированной).", example:"Свастика или сексуализированный баннер." },
+  { num:"1.9", title:"Никнеймы, статусы, роли и копирование профилей", punishment:"Варн / Бан", duration:"30 дней", desc:"Запрещены нелинкабельные ники (минимум 2 подряд символа с клавиатуры), оскорбительные, провокационные, завуалированные ники, статусы, роли, копирование профилей.", example:"Ник из спецсимволов или провокационный статус." },
+  { num:"1.10", title:"Спам, флуд, капс и оффтоп", punishment:"Мут", duration:"от 1 до 10 часов", desc:"Запрещены спам, флуд (в т.ч. «лесенка»), капс, частое упоминание участников и ролей, оффтоп.", example:"Многократный пинг или «лесенка» сообщений." }
+];
+
+const pdfSymbols = [
+  "Костыльский крест (Австрия)","Сигма (Σ)","Британский союз фашистов","Партия скрещенных стрел (Венгрия)","Вольфсангель",
+  "Испанская фаланга","Солнечный крест","Всероссийская фашистская организация","Всероссийская фашистская партия","Русское национальное единство (РНЕ)",
+  "Железная гвардия (Румыния)","Партия националистического движения (Турция)","Усташи (Хорватия)","Фасция (Италия)","Штандарт фюрера",
+  "Свастика","Руны (SS молнии)","Мёртвая голова (Totenkopf)","Эмблема 4-й полицейской дивизии СС","Руна Одал",
+  "Руна Альгиз","Кельтский крест","Сломанный солнечный крест","Чёрное солнце (Sonnenrad)","Двуглавый орёл НБП",
+  "Граммар-наци","Движение «Сорок сороков»","Токийская свастика","Идентитарная лямбда","Identity Evropa",
+  "Keystone State Skinheads","Петля палача","1-11","211 Crew","Продвинутое белое общество (AWS)",
+  "Арийское братство Алабамы","Анти-антифа образы","Анти-шарп","Crosstar","Арийское братство",
+  "Арийское братство Техаса","Арийский круг","Белый кулак силы","Арийские нации (Теннесси)","Братство арийских ковбоев",
+  "Общество арийского возрождения","Дивизия Атомваффен","Арийская террористическая бригада","Blut und Ehre","Боулкат (Дилан Руф)",
+  "Братство навсегда","Пылающий крест","Братья Белых Воинов","Голубоглазые дьяволы","Сжигание неонацистских символов",
+  "Креативное движение (Creativity Movement)","Экипаж 1488 (Crew 1488)","Скрещенные гранаты","Распятый скинхед","Книжный клуб Daily Stormer",
+  "Европейские сородичи (European Kindred)","Фасции","Фирма 22","Ралли свободной Америки","Грузинское арийское братство",
+  "Немецкие фразы","Немецкий солдат","Солидарность Золотого штата","Hammerskins","Индианское арийское братство",
+  "Скинхеды Внутренней Империи","Руна Йера (Джера)","Лига Юга","Национальный Альянс","Арийское братство Миссисипи",
+  "Лунный человек","Национал-социалистический легион","Национал-социалистическое движение","Новая арийская империя","Новая партия Чёрных пантер",
+  "Нет смешения рас","Не равный","Арийское братство Огайо","Патриот Фронт","Пекервуд (Peckerwood)",
+  "PENI / PEN1","Лягушка Пепе (расистская версия)","Священство Финеаса","Rise Above Movement (RAM)","Рок против коммунизма (RAC)",
+  "Sieg Heil","Solid Wood Soldiers","Южное Братство (SB)","Sturmabteilung (SA)","Счастливый торговец",
+  "The Order (Приказ)","Тотенкопф","Треугольный клан ККК","Трискеле","Trollface (расистская версия)",
+  "Валкнут","Vinlanders Social Club","Volksfront","WAR (White Aryan Resistance)","Циклон Б (Zyklon B)",
+  "American Identity Movement (AIM)","Американский фронт","Знак 88 (жест)","Гитлер-салют (жест)","Знак 23 (жест)",
+  "Белая сила — OK (жест)","Знак SS (жест)","Флаг Volksfront","Флаг Ку-клукс-клана","Имперский военный флаг (Reichskriegsflagge)",
+  "Флаг Арийской нации","Флаг Конфедерации","Флаг НБП","Флаг Американской нацистской партии","Флаг РНЕ",
+  "Флаг НСДАП","Флаг ЮАР (эпоха апартеида)","Бело-сине-белый флаг","Thin Blue Line","Правый сектор (даже без надписи)",
+  "Авангард Америки","Флаг Винланда"
+];
+
+const flashcardsData = [
+  // Support rules
+  { cat:"sup", catLabel:"SUPPORT", front:"Норма ПТ в ветке Support", back:"2 часа в день и 14 часов в неделю в проходках. Итоги подводятся в конце недели." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Не могу прийти на собрание — что делать?", back:"Перейти в канал «выходные» и оставить заявку." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Иерархия обращений в Support", back:"Master → Curator → Security. В крайнем случае, если никто не отвечает — Administrator." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Система выговоров Support", back:"1-е нарушение — устное предупреждение, далее выговоры (24 ч | 7 дн | 30 дн). 3 из 3 = снятие с ветки." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Правило первой прихожки", back:"Запрещено оставлять первую прихожку пустой — видите, что пустует, занимаете её." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Можно ли сидеть АФК (в ушках) в проходке?", back:"Нет! Если вы один в прихожке — нельзя надевать ушки. Нужно отойти — выйдите или зайдите к другому саппорту для подстраховки." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Как пригласить друга в прихожку?", back:"Друг заходит в войс «AURA ⚪・Комната 1», вы муваете его к себе. Ответственность полностью на вас." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Условия отпуска в Support", back:"Только после испытательного срока, 1 раз в месяц, длительность до 7 дней. Команда /vacation-manage в «AURA 🧺・флуд»." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Сколько отгулов в неделю доступно?", back:"3 отгула в неделю. Освобождают от ПТ в выбранный день и уменьшают норму на это ПТ." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Что делать, если заметил нарушение модератора?", back:"РЕПОРТЫ НА СТАФФ НЕ ПИШЕМ! Сообщаем своей вышке: ID нарушителя, описание ситуации и ID жертвы (если есть)." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Легальный твинк — алгоритм", back:"НЕ выдаём недопуск! Запрашиваем ID прошлого аккаунта и док-ва владения (например, письмо Discord с почты при регистрации). Верифицируем, на прошлый аккаунт пишем репорт и кидаем док-ва модератору в ЛС." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Не работает бот — как верифицировать?", back:"Проводим устную верификацию, узнаём гендер, предупреждаем о тех. неполадках. В «AURA 💬・support» пингуем любого Assistant и пишем: discord id / гендер." },
+  { cat:"sup", catLabel:"SUPPORT", front:"Смена коренного никнейма", back:"Если решили сменить коренной никнейм — обязательно уведомляйте вышку." },
+  // Verification
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Как размутить unverify?", back:"ПКМ по пользователю → «Откл. микрофон на сервере», затем → «Вкл. микрофон на сервере»." },
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Юзер не хочет называть возраст", back:"Спрашиваем: «Вы ознакомлены и согласны с Правилами (Guidelines) и Политикой Discord (ToS)?»" },
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Анверифи меньше 13 лет", back:"Говорим: «К сожалению я не могу пропустить тебя на сервер из-за возрастного ограничения Discord.» и выдаём недопуск." },
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Человек пришёл на клоз — куда направить?", back:"Спрашиваем игру (узнаём гендер), проверяем запретки. Нажать на название сервера → «Показать все каналы» → войс «Ожидание» в категории «Игровая»." },
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Человек пришёл на трибуну — куда направить?", back:"Спрашиваем, откуда узнал о нас (узнаём гендер), проверяем запретки. Просим посмотреть верхнюю часть сервера и найти войс «Трибуна»." },
+  { cat:"verify", catLabel:"ВЕРИФИКАЦИЯ", front:"Реклама стаффа при верификации", back:"Если человеку 16+ лет — рекомендуем подать заявку в стафф (приоритет — ветка саппортов) в разделе «набор»." },
+  // Bans & keys
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Твинк (второй аккаунт)", back:"Недопуск на 30 дней (если это не легальный твинк)." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Непроходной возраст", back:"До 13-летия (в днях) или навсегда (кнопка «бессрочная блокировка», если ждать очень долго)." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Неадекватное поведение", back:"15 дней — балуется и кричит без критичного. 30 дней — оскорбляет вас/родословную или душка стаффа." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Запрещённая символика (недопуск)", back:"30 дней — ТОЛЬКО при отказе убрать запретки из профиля." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Изменение голоса (недопуск)", back:"7 дней — за сторонние программы с любой целью (не относится к смене тональности без программ)." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Отказ от верификации", back:"Недопуск на 3 дня." },
+  { cat:"bans", catLabel:"НЕДОПУСКИ", front:"Реклама (недопуск)", back:"30 дней — в войсе или в профиле (сервера, ТГ-каналы и прочее)." },
+  { cat:"bans", catLabel:"КЛЮЧИ", front:"3 вида ключей (и слот)", back:"Любые ключи НЕ являются слотом в проходной! Виды: 1) Технические (админы и секьюрити других веток), 2) Покупные, 3) Friend." },
+  // Server rules
+  ...serverRules.map(r => ({
+    cat:"server", catLabel:"ПРАВИЛО СЕРВЕРА",
+    front:`Правило ${r.num}: ${r.title}`,
+    back:`${r.desc}<br><br><strong>Наказание:</strong> ${r.punishment} (${r.duration})`
+  })),
+  // Numbers
+  { cat:"nums", catLabel:"ЦИФРЫ", front:"14/88, 311, 33/6", back:"Исключения — убираем ВСЕГДА! 14/88 — нацизм/расизм; 311 — ККК; 33/6 — приветствие ККК." },
+  { cat:"nums", catLabel:"ЦИФРЫ", front:"4.20", back:"Время покурить травы / синий кит / день рождения Адольфа Гитлера." },
+  { cat:"nums", catLabel:"ЦИФРЫ", front:"18 и 88", back:"18 — Adolf Hitler (AH). 88 — Heil Hitler (HH)." },
+  { cat:"nums", catLabel:"ЦИФРЫ", front:"1919 и 4R", back:"1919 — SS (нацисты). 4R — четвёртый рейх." },
+  { cat:"nums", catLabel:"ЦИФРЫ", front:"514 и 308", back:"514 — код смерти в Китае. 308 — обозначение ZOV." },
+  // Abbreviations
+  { cat:"abbr", catLabel:"АББРЕВИАТУРЫ", front:"ACAB", back:"All Cops Are Bastards («Все полицейские сволочи»)." },
+  { cat:"abbr", catLabel:"АББРЕВИАТУРЫ", front:"AYAK и AKIA", back:"ККК: AYAK — «Ты член Клана?», AKIA — «Я член Клана»." },
+  { cat:"abbr", catLabel:"АББРЕВИАТУРЫ", front:"ORION", back:"Our Race Is Our Nation — превосходство белой расы над законами." },
+  { cat:"abbr", catLabel:"АББРЕВИАТУРЫ", front:"WP и 2YT4U", back:"WP — White Power. 2YT4U — Too white for you." },
+  // Terms
+  { cat:"terms", catLabel:"ТЕРМИНЫ", front:"Деанон vs Доксинг", back:"Деанон — раскрытие личной инфы без согласия. Доксинг — поиск через ботов, софт и программы." },
+  { cat:"terms", catLabel:"ТЕРМИНЫ", front:"Мизандрия vs Мизогиния", back:"Мизандрия — ненависть к мужчинам. Мизогиния — ненависть к женщинам." },
+  { cat:"terms", catLabel:"ТЕРМИНЫ", front:"4 вида ксенофобии", back:"Расовая, религиозная, социальная, территориальная." }
+];
+
+const quizData = [
+  { topic:"Правила Support", q:"Какая норма прайм-тайма (ПТ) в ветке Support?", opts:["1 час/день и 7 часов/нед","2 часа/день и 14 часов/нед","3 часа/день и 21 час/нед","6 часов/нед"], a:1, exp:"Норма Support — 2 часа в день и 14 часов в неделю в проходках." },
+  { topic:"Правила Support", q:"Сколько выговоров ведёт к снятию с ветки Support?", opts:["2 из 2","3 из 3","5 из 5","1 выговор"], a:1, exp:"3 выговора из 3 — снятие с ветки. Длительность выговоров: 24ч | 7 дн | 30 дн." },
+  { topic:"Правила Support", q:"Сколько отгулов в неделю может взять саппорт?", opts:["1","2","3","5"], a:2, exp:"До 3 отгулов в неделю. Отгул освобождает от ПТ и уменьшает норму." },
+  { topic:"Правила Support", q:"В каком канале и какой командой оставляют заявку на отпуск?", opts:["/leave в поддержка","/vacation-manage в AURA ・флуд","/vacation в корзина","/afk в выходные"], a:1, exp:"Команда /vacation-manage в канале AURA 🧺・флуд (после испытательного срока, 1 раз в месяц до 7 дней)." },
+  { topic:"Правила Support", q:"Куда писать заявку, если вы не можете прийти на собрание?", opts:["В ЛС Owner","В канал «выходные»","В общий чат","Никуда"], a:1, exp:"Переходите в канал «выходные» и оставляете заявку." },
+  { topic:"Правила Support", q:"Если друг хочет зайти к вам в прихожку, куда он должен зайти сначала?", opts:["В общий войс","В AURA ⚪・Комната 1","Сразу в прихожку","В кинозал"], a:1, exp:"Друг заходит в AURA ⚪・Комната 1, вы муваете его к себе. Ответственность полностью на вас." },
+  { topic:"Правила Support", q:"Какой порядок обращения по иерархии Support?", opts:["Curator → Master → Security","Master → Curator → Security (крайний случай — Administrator)","Owner → CEO → Master","Administrator → Master"], a:1, exp:"Master → Curator → Security, в крайнем случае — Administrator." },
+  { topic:"Правила Support", q:"Кто занимает должность Assistant в ветке Support?", opts:["@Hirox — Даня","@LondbaeR — Ксюша","@ennmei — Виктория","@Hinson — Леша"], a:1, exp:"Assistant ветки Support — @LondbaeR Ксюша." },
+  { topic:"Правила Support", q:"Кто занимает должность Administrator в ветке Support?", opts:["@Hirox — Даня","@Artol — Иван","@Squezz — Денис","@Alternat1vee — Даня"], a:0, exp:"Administrator — @Hirox Даня." },
+  { topic:"Правила Support", q:"Что делать, если вы заметили нарушение со стороны модератора?", opts:["Написать репорт","Промолчать","Сообщить своей вышке (ID нарушителя, ситуация, ID жертвы)","Выдать ему недопуск"], a:2, exp:"Репорты на стафф НЕ пишем! Сообщаем своей вышке." },
+  { topic:"Правила Support", q:"В каком формате и кому отправлять данные при неработающем боте?", opts:["Owner: ник / возраст","Assistant в «AURA 💬・support»: discord id / гендер","Curator в ЛС: почта / пароль","В общий чат"], a:1, exp:"В «AURA 💬・support» пингуете любого Assistant и скидываете: discord id / гендер." },
+  { topic:"Верификация", q:"С какого возраста рекомендуется предлагать человеку встать на стафф?", opts:["С 13 лет","С 14 лет","С 16 лет","С 18 лет"], a:2, exp:"Реклама стаффа (приоритет — Support) проводится с 16 лет." },
+  { topic:"Верификация", q:"Какой войс нужен человеку, пришедшему на клоз?", opts:["Трибуна","Ожидание в категории Игровая","Кинозал","Комната 1"], a:1, exp:"Нажать на название сервера → Показать все каналы → войс Ожидание в категории Игровая." },
+  { topic:"Верификация", q:"Если пользователь отказывается называть возраст, что спрашиваем?", opts:["Сразу недопуск","Ознакомлены ли вы и согласны с Guidelines и ToS?","Спрашиваем дату рождения","Отправляем в кинозал"], a:1, exp:"Спрашиваем согласие с Правилами (Guidelines) и Политикой Discord (ToS)." },
+  { topic:"Недопуски", q:"Какая длительность недопуска за «Отказ от верификации»?", opts:["1 день","3 дня","7 дней","30 дней"], a:1, exp:"Отказ от верификации — 3 дня." },
+  { topic:"Недопуски", q:"Какая длительность недопуска за «Изменение голоса» через сторонние программы?", opts:["3 дня","7 дней","15 дней","30 дней"], a:1, exp:"Изменение голоса — 7 дней." },
+  { topic:"Недопуски", q:"Какая длительность недопуска за «Твинк» (не легальный)?", opts:["7 дней","15 дней","30 дней","Навсегда"], a:2, exp:"Твинк (обход бана) — 30 дней." },
+  { topic:"Недопуски", q:"Какая длительность недопуска за «душку стаффа»?", opts:["3 дня","7 дней","15 дней","30 дней"], a:3, exp:"Душка стаффа приравнивается к неадекватному поведению — 30 дней." },
+  { topic:"Недопуски", q:"Какая длительность недопуска за «Рекламу» в профиле или войсе?", opts:["7 дней","15 дней","30 дней","Навсегда"], a:2, exp:"Реклама — 30 дней." },
+  { topic:"Недопуски", q:"Когда выдаётся недопуск за запрещённую символику (30 дней)?", opts:["Сразу без предупреждения","Только при отказе убрать запретки из профиля","Через 3 дня","Никогда"], a:1, exp:"Только при отказе убрать запретки из профиля." },
+  { topic:"Ключи", q:"Являются ли ключи (технические, покупные, friend) слотом в проходной?", opts:["Да","Только покупные","Нет, любые ключи не являются слотом","Только friend"], a:2, exp:"Любые ключи НЕ являются слотом в проходной." },
+  { topic:"Правила сервера", q:"Какое наказание за правило 1.2 (реклама)?", opts:["Мут 1–10 часов","Бан навсегда","Варн","Бан 30 дней"], a:1, exp:"Правило 1.2 — Бан навсегда." },
+  { topic:"Правила сервера", q:"Какое правило запрещает SoundPad и Voicemod?", opts:["1.3","1.6","1.9","1.10"], a:1, exp:"Правило 1.6 — мут от 1 до 10 часов." },
+  { topic:"Запрещённые цифры", q:"Какие цифры убираем ВСЕГДА независимо от контекста?", opts:["14, 18, 88","14/88, 311, 33/6","9/11, 4.20, 514","100%, 9%, 308"], a:1, exp:"Исключения: 14/88, 311, 33/6." },
+  { topic:"Запрещённые цифры", q:"Что означает число 308?", opts:["Обозначение ZOV","Обозначение SS","Код смерти в Китае","Hitler"], a:0, exp:"308 — обозначение ZOV." },
+  { topic:"Аббревиатуры", q:"Что означает AYAK?", opts:["Я член Клана","Ты член Клана?","Все полицейские сволочи","Белая сила"], a:1, exp:"AYAK — «Ты член Клана?», AKIA — «Я член Клана»." },
+  { topic:"Термины", q:"Чем доксинг отличается от деанона?", opts:["Ничем","Доксинг — поиск через ботов/софт, деанон — раскрытие без согласия","Деанон разрешён","Доксинг — травля за вес"], a:1, exp:"Деанон — раскрытие без согласия; доксинг — поиск через ботов/софт/программы." },
+  { topic:"Банворды", q:"Как модерируются завуалированные банворды (н1гер, п*дор, pidor)?", opts:["Игнорируются","Устное предупреждение","Приравниваются к прямому нарушению","Только по жалобе"], a:2, exp:"Завуал, транслит и намеренные опечатки наказываются так же, как прямое написание." }
+];
+
+const casesData = [
+  { title:"Кейс 1: Пустая первая прихожка", scenario:"Вы сидите во второй прихожке и видите, что первая прихожка пустует. Ваши действия?", opts:["Остаюсь во второй","Занимаю первую прихожку","Пишу Owner","Выхожу в флуд"], a:1, exp:"По правилам прихожих: запрещено оставлять первую прихожку пустой — обязаны занять её." },
+  { title:"Кейс 2: Нужно отойти на 5 минут", scenario:"Вы один в прихожке, вам срочно нужно отойти. Можно просто надеть ушки?", opts:["Да, ненадолго","Нет, нужно выйти из прихожки либо зайти к другому саппорту для подстраховки","Можно, если замутить микрофон","Да, если вы в невидимке"], a:1, exp:"Одному в проходке нельзя сидеть АФК в ушках — выходите или подстрахуйтесь у коллеги." },
+  { title:"Кейс 3: Легальный твинк", scenario:"Анверифи говорит, что его прошлый аккаунт на сервере украли, и хочет пройти верификацию со второго. Ваши действия?", opts:["Сразу недопуск 30 дней","Запросить ID прошлого аккаунта и док-ва владения (скрин с почты при регистрации), верифицировать, на прошлый написать репорт и скинуть док-ва модератору","Отказать без объяснений","Просто пропустить без проверок"], a:1, exp:"Это легальный твинк — недопуск НЕ выдаём, запрашиваем ID и док-ва владения, верифицируем и передаём док-ва модератору." },
+  { title:"Кейс 4: Упал бот верификации", scenario:"Бот не выдаёт роли. Как провести верификацию?", opts:["Сказать заходить завтра","Провести устную верификацию, узнать гендер, предупредить о тех. неполадках и скинуть в AURA 💬・support пинг Assistant: discord id / гендер","Отправить человека в кинозал","Выдать недопуск на 3 дня"], a:1, exp:"Проводим устную верификацию и передаём «discord id / гендер» любому Assistant ветки в чате AURA 💬・support." },
+  { title:"Кейс 5: Человеку 11 лет", scenario:"При верификации юзер сказал, что ему 11 лет. Ваши действия?", opts:["Пропустить под свою ответственность","Сказать про возрастное ограничение Discord и выдать недопуск до 13-летия (или навсегда — бессрочная блокировка)","Выдать недопуск на 3 дня","Провести полную экскурсию"], a:1, exp:"Младше 13 лет — недопуск до 13-летия или навсегда (кнопка «бессрочная блокировка»)." },
+  { title:"Кейс 6: Душка стаффа", scenario:"Анверифи начинает специально придираться к каждой формулировке и пытаться поймать вас на ошибке по правилам Discord. Что выдаём?", opts:["Ничего","Недопуск 3 дня","Недопуск 15 дней","Недопуск 30 дней (неадекватное поведение)"], a:3, exp:"Душка стаффа относится к неадекватному поведению и карается недопуском на 30 дней." },
+  { title:"Кейс 7: Отказ убирать запретку", scenario:"В профиле анверифи свастика на аватарке. Вы попросили убрать, но он отказался. Что делаем?", opts:["Пропускаем, если он тихий","Выдаём недопуск 30 дней за запрещённую символику","Выдаём недопуск 7 дней","Выдаём недопуск 3 дня"], a:1, exp:"При отказе убрать запретки из профиля выдаётся недопуск на 30 дней." },
+  { title:"Кейс 8: Парень меняет голос сам", scenario:"Парень при верификации говорит высоким голосом, но без программ (сам меняет тональность). Это недопуск за изменение голоса?", opts:["Да, 7 дней","Да, 30 дней","Нет, пункт относится только к сторонним программам","Только 3 дня"], a:2, exp:"Недопуск на 7 дней за изменение голоса НЕ относится к тем, кто меняет тональность без сторонних программ." },
+  { title:"Кейс 9: Отказ от верификации", scenario:"Человек зашёл в прихожку и сказал: «Я не хочу отвечать на ваши вопросы и проходить верефку». Ваши действия?", opts:["Недопуск 3 дня","Недопуск 30 дней","Пропустить","Выдать бан навсегда"], a:0, exp:"Отказ от верификации — недопуск на 3 дня." },
+  { title:"Кейс 10: Нарушение модератора", scenario:"Вы заметили, как модератор нарушает правила. Писать ли на него репорт?", opts:["Да, сразу репорт","Нет! Репорты на стафф не пишем — сообщаем своей вышке (ID нарушителя, ситуация, ID жертвы)","Написать ему лично угрозу","Игнорировать"], a:1, exp:"Репорты на стафф мы НЕ пишем. Передаём информацию своей вышке." },
+  { title:"Кейс 11: Пришёл на клоз", scenario:"Человек говорит, что пришёл на клоз по CS2. Куда его направить после проверки запреток?", opts:["В войс Трибуна","Нажать на название сервера → «Показать все каналы» → войс «Ожидание» в категории «Игровая»","В Кинозал","В Студийную"], a:1, exp:"По памятке для клоза направляем в войс «Ожидание» в категории «Игровая» через «Показать все каналы»." },
+  { title:"Кейс 12: Реклама в профиле", scenario:"У анверифи в описании профиля реклама его Telegram-канала. Он отказывается её убирать. Какой недопуск?", opts:["3 дня","7 дней","15 дней","30 дней (Реклама)"], a:3, exp:"Реклама в войсе или профиле (сервера, ТГ-каналы и т.п.) — недопуск 30 дней." },
+  { title:"Кейс 13: Цифры 14/88 в нике", scenario:"Новичок с ником «Alex 14/88» уверяет, что это дата и контекст не запретный. Ваши действия?", opts:["Оставить","Попросить убрать в любом случае","Сразу пропустить","Дать 15 дней недопуска"], a:1, exp:"14/88, 311, 33/6 — исключения, просим убрать ВСЕГДА независимо от контекста." },
+  { title:"Кейс 14: Отпуск на испытательном сроке", scenario:"Саппорт на испытательном сроке хочет взять отпуск на 5 дней. Можно ли?", opts:["Да, до 7 дней всегда можно","Нет, отпуск берётся только после окончания испытательного срока","Можно через репорт","Можно на 3 дня"], a:1, exp:"Отпуск берётся исключительно по окончании испытательного срока." },
+  { title:"Кейс 15: Баловство без оскорблений", scenario:"Анверифи балуется и кричит в микрофон, но никого не оскорбляет и ничего критичного не делает. Сколько дней недопуска?", opts:["3 дня","7 дней","15 дней","30 дней"], a:2, exp:"Если балуется и кричит без критичного — недопуск 15 дней (неадекватное поведение)." }
+];
+
+// Init stats
+document.getElementById("stat-cards").textContent = flashcardsData.length;
+document.getElementById("stat-quiz").textContent = quizData.length;
+document.getElementById("stat-cases").textContent = casesData.length;
+
+// Render server rules
+const srContainer = document.getElementById("server-rules-list");
+serverRules.forEach(r => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <h3 style="margin:0;">Правило ${r.num} — ${r.title}</h3>
+      <div style="display:flex;gap:6px;">
+        <span class="badge badge-danger">${r.punishment}</span>
+        <span class="badge badge-warning">${r.duration}</span>
+      </div>
+    </div>
+    <p>${r.desc}</p>
+    <div class="rule-example"><strong>Пример нарушения:</strong> ${r.example}</div>
+  `;
+  srContainer.appendChild(el);
+});
+
+// Symbols
+function renderSymbols(list) {
+  const box = document.getElementById("symbols-list");
+  box.innerHTML = "";
+  list.forEach((s, i) => {
+    const d = document.createElement("div");
+    d.style.cssText = "background:#eef3e8;border:1px solid #c5d1b8;border-radius:8px;padding:9px 12px;font-size:13px;color:#233022;";
+    d.textContent = `${i + 1}. ${s}`;
+    box.appendChild(d);
+  });
+}
+renderSymbols(pdfSymbols);
+function filterSymbols() {
+  const q = document.getElementById("symbol-search").value.toLowerCase().trim();
+  renderSymbols(pdfSymbols.filter(s => s.toLowerCase().includes(q)));
+}
+
+// Nav
+function openTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openSubtab(id, btn, scope) {
+  document.querySelectorAll(`#${scope} .subtab-panel`).forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(`#${scope}-subtabs .subtab-btn`).forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+// Flashcards
+let fcFiltered = [...flashcardsData];
+let fcIndex = 0;
+function showCard() {
+  const c = fcFiltered[fcIndex];
+  if (!c) return;
+  document.getElementById("fc-inner").classList.remove("flipped");
+  document.getElementById("fc-cat").textContent = c.catLabel;
+  document.getElementById("fc-cat-back").textContent = c.catLabel + " — ОТВЕТ";
+  document.getElementById("fc-front").textContent = c.front;
+  document.getElementById("fc-back").innerHTML = c.back;
+  document.getElementById("fc-counter").textContent = `${fcIndex + 1} / ${fcFiltered.length}`;
+}
+function flipCard() { document.getElementById("fc-inner").classList.toggle("flipped"); }
+function nextCard() { fcIndex = (fcIndex + 1) % fcFiltered.length; showCard(); }
+function prevCard() { fcIndex = (fcIndex - 1 + fcFiltered.length) % fcFiltered.length; showCard(); }
+function shuffleCards() { fcFiltered.sort(() => Math.random() - 0.5); fcIndex = 0; showCard(); }
+function filterCards(cat, btn) {
+  document.querySelectorAll("#fc-filters .subtab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  fcFiltered = cat === "all" ? [...flashcardsData] : flashcardsData.filter(c => c.cat === cat);
+  fcIndex = 0;
+  showCard();
+}
+showCard();
+
+// Quiz
+let qIdx = 0, qScore = 0, qAnswered = false;
+function renderQuiz() {
+  if (qIdx >= quizData.length) {
+    document.getElementById("quiz-box").innerHTML = `<div style="text-align:center;padding:24px;"><h3 style="font-size:24px;color:var(--accent);margin-bottom:8px;">Тренажёр завершён!</h3><p style="font-size:16px;margin-bottom:18px;">Ваш результат: <strong>${qScore} из ${quizData.length}</strong> (${Math.round(qScore/quizData.length*100)}%)</p><button class="btn" onclick="restartQuiz()">🔄 Пройти заново</button></div>`;
+    document.getElementById("quiz-progress").style.width = "100%";
+    return;
+  }
+  qAnswered = false;
+  const q = quizData[qIdx];
+  document.getElementById("quiz-status").textContent = `Вопрос ${qIdx + 1} из ${quizData.length}`;
+  document.getElementById("quiz-score").textContent = `Счёт: ${qScore}`;
+  document.getElementById("quiz-progress").style.width = `${(qIdx / quizData.length) * 100}%`;
+  document.getElementById("quiz-topic").textContent = q.topic;
+  document.getElementById("quiz-question").textContent = q.q;
+  const opts = document.getElementById("quiz-options");
+  opts.innerHTML = "";
+  q.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt"; b.textContent = o;
+    b.onclick = () => selectQuiz(i, b);
+    opts.appendChild(b);
+  });
+  const fb = document.getElementById("quiz-feedback");
+  fb.className = "quiz-feedback"; fb.innerHTML = "";
+  document.getElementById("quiz-next-btn").style.display = "none";
+}
+function selectQuiz(i, btn) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = quizData[qIdx];
+  const all = document.querySelectorAll("#quiz-options .quiz-opt");
+  all.forEach(b => b.disabled = true);
+  const fb = document.getElementById("quiz-feedback");
+  if (i === q.a) {
+    btn.classList.add("correct"); qScore++;
+    fb.className = "quiz-feedback show ok"; fb.innerHTML = `<strong>✅ Верно!</strong> ${q.exp}`;
+  } else {
+    btn.classList.add("wrong"); all[q.a].classList.add("correct");
+    fb.className = "quiz-feedback show bad"; fb.innerHTML = `<strong>❌ Неверно.</strong> ${q.exp}`;
+  }
+  document.getElementById("quiz-score").textContent = `Счёт: ${qScore}`;
+  document.getElementById("quiz-next-btn").style.display = "inline-block";
+}
+function nextQuiz() { qIdx++; renderQuiz(); }
+function restartQuiz() {
+  qIdx = 0; qScore = 0;
+  document.getElementById("quiz-box").innerHTML = `<div class="badge badge-accent" id="quiz-topic" style="margin-bottom:10px;">Тема</div><div class="quiz-question" id="quiz-question">...</div><div class="quiz-options" id="quiz-options"></div><div class="quiz-feedback" id="quiz-feedback"></div><div style="margin-top:18px;display:flex;justify-content:flex-end;"><button class="btn" id="quiz-next-btn" style="display:none;" onclick="nextQuiz()">Следующий вопрос →</button></div>`;
+  renderQuiz();
+}
+renderQuiz();
+
+// Cases
+let cIdx = 0, cScore = 0, cAnswered = false;
+function renderCase() {
+  if (cIdx >= casesData.length) {
+    document.getElementById("case-box").innerHTML = `<div style="text-align:center;padding:24px;"><h3 style="font-size:24px;color:var(--accent);margin-bottom:8px;">Все задачи решены!</h3><p style="font-size:16px;margin-bottom:18px;">Ваш результат: <strong>${cScore} из ${casesData.length}</strong> (${Math.round(cScore/casesData.length*100)}%)</p><button class="btn" onclick="restartCases()">🔄 Решить заново</button></div>`;
+    document.getElementById("case-progress").style.width = "100%";
+    return;
+  }
+  cAnswered = false;
+  const c = casesData[cIdx];
+  document.getElementById("case-status").textContent = `Задача ${cIdx + 1} из ${casesData.length}`;
+  document.getElementById("case-score").textContent = `Верно: ${cScore}`;
+  document.getElementById("case-progress").style.width = `${(cIdx / casesData.length) * 100}%`;
+  document.getElementById("case-title").textContent = c.title;
+  document.getElementById("case-scenario").textContent = c.scenario;
+  const opts = document.getElementById("case-options");
+  opts.innerHTML = "";
+  c.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt"; b.textContent = o;
+    b.onclick = () => selectCase(i, b);
+    opts.appendChild(b);
+  });
+  const fb = document.getElementById("case-feedback");
+  fb.className = "quiz-feedback"; fb.innerHTML = "";
+  document.getElementById("case-next-btn").style.display = "none";
+}
+function selectCase(i, btn) {
+  if (cAnswered) return;
+  cAnswered = true;
+  const c = casesData[cIdx];
+  const all = document.querySelectorAll("#case-options .quiz-opt");
+  all.forEach(b => b.disabled = true);
+  const fb = document.getElementById("case-feedback");
+  if (i === c.a) {
+    btn.classList.add("correct"); cScore++;
+    fb.className = "quiz-feedback show ok"; fb.innerHTML = `<strong>✅ Правильное решение!</strong> ${c.exp}`;
+  } else {
+    btn.classList.add("wrong"); all[c.a].classList.add("correct");
+    fb.className = "quiz-feedback show bad"; fb.innerHTML = `<strong>❌ Ошибка.</strong> ${c.exp}`;
+  }
+  document.getElementById("case-score").textContent = `Верно: ${cScore}`;
+  document.getElementById("case-next-btn").style.display = "inline-block";
+}
+function nextCase() { cIdx++; renderCase(); }
+function restartCases() {
+  cIdx = 0; cScore = 0;
+  document.getElementById("case-box").innerHTML = `<div class="badge badge-warning" id="case-title" style="margin-bottom:10px;">Кейс</div><div class="quiz-question" id="case-scenario" style="font-weight:500;font-size:16px;line-height:1.6;">...</div><div class="quiz-options" id="case-options"></div><div class="quiz-feedback" id="case-feedback"></div><div style="margin-top:18px;display:flex;justify-content:flex-end;"><button class="btn" id="case-next-btn" style="display:none;" onclick="nextCase()">Следующая задача →</button></div>`;
+  renderCase();
+}
+renderCase();
+</script>
+</body>
+</html>
